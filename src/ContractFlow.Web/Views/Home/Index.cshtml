@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-4 mb-4">ContractFlow</h1>
+    <p class="lead text-muted mb-4">AI-powered contract & document intelligence. Upload contracts, extract key terms, assess risk, and track approvals.</p>
+    <p>
+        <a asp-controller="Documents" asp-action="Index" class="btn btn-primary btn-lg me-2">View Documents</a>
+        <a asp-controller="Documents" asp-action="Upload" class="btn btn-outline-primary btn-lg">Upload Document</a>
+    </p>
+</div>
+
+<div class="row mt-5 text-start">
+    <div class="col-md-4">
+        <h5>Upload & store</h5>
+        <p>Upload PDF or text files. Documents are stored securely with versioning support.</p>
+    </div>
+    <div class="col-md-4">
+        <h5>AI analysis</h5>
+        <p>Run AI-powered extraction: summary, risk level, parties, key dates, and red flags (OpenAI).</p>
+    </div>
+    <div class="col-md-4">
+        <h5>Workflow & audit</h5>
+        <p>Draft → In Review → Approved/Rejected. Full audit log for compliance.</p>
+    </div>
+</div>

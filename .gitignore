@@ -1,0 +1,19 @@
+# Build
+bin/
+obj/
+*.user
+*.db
+*.db-shm
+*.db-wal
+
+# Local uploads (when not using Azure Blob)
+uploads/
+
+# IDE
+.idea/
+.vs/
+*.suo
+
+# Secrets (do not commit)
+appsettings.*.local.json
+**/secrets.json

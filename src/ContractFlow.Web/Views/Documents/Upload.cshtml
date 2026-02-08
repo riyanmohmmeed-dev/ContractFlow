@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Upload Document";
+}
+
+<h1 class="mb-4">Upload Document</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Upload" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="title" class="form-label">Title (optional)</label>
+                <input type="text" class="form-control" id="title" name="title" placeholder="e.g. NDA with Acme Corp" />
+            </div>
+            <div class="mb-3">
+                <label for="file" class="form-label">File (PDF or .txt)</label>
+                <input type="file" class="form-control" id="file" name="file" accept=".pdf,.txt,.md" required />
+                <div class="form-text">Supported: PDF, .txt, .md. Max 20 MB. Text will be extracted for AI analysis.</div>
+            </div>
+            <button type="submit" class="btn btn-primary">Upload</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

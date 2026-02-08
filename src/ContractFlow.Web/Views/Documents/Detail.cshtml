@@ -1,0 +1,97 @@
+@model ContractFlow.Core.DTOs.DocumentDetailViewModel
+@using ContractFlow.Core.Entities
+@{
+    ViewData["Title"] = Model.Title;
+    var logs = ViewBag.AuditLogs as IList<ContractFlow.Core.Entities.AuditLogEntry> ?? new List<ContractFlow.Core.Entities.AuditLogEntry>();
+}
+
+<h1 class="mb-4">@Model.Title</h1>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">@TempData["Message"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-3">File</dt>
+            <dd class="col-sm-9">@Model.FileName</dd>
+            <dt class="col-sm-3">Status</dt>
+            <dd class="col-sm-9"><span class="badge bg-secondary">@Model.Status</span></dd>
+            @if (!string.IsNullOrEmpty(Model.RiskLevel))
+            {
+                <dt class="col-sm-3">Risk level</dt>
+                <dd class="col-sm-9"><span class="badge bg-@(Model.RiskLevel == "High" ? "danger" : Model.RiskLevel == "Medium" ? "warning" : "success")">@Model.RiskLevel</span></dd>
+            }
+            <dt class="col-sm-3">Summary</dt>
+            <dd class="col-sm-9">@(Model.Summary ?? "— Run AI analysis to generate.")</dd>
+            @if (!string.IsNullOrEmpty(Model.ExtractedParties))
+            {
+                <dt class="col-sm-3">Parties</dt>
+                <dd class="col-sm-9">@Model.ExtractedParties</dd>
+            }
+            @if (!string.IsNullOrEmpty(Model.ExtractedDates))
+            {
+                <dt class="col-sm-3">Key dates</dt>
+                <dd class="col-sm-9">@Model.ExtractedDates</dd>
+            }
+            @if (!string.IsNullOrEmpty(Model.KeyClauses))
+            {
+                <dt class="col-sm-3">Key clauses</dt>
+                <dd class="col-sm-9">@Html.Raw(Model.KeyClauses?.Replace("\n", "<br />"))</dd>
+            }
+            <dt class="col-sm-3">Uploaded</dt>
+            <dd class="col-sm-9">@Model.UploadedAt.ToLocalTime().ToString("g") @(Model.UploadedByUserId != null ? $"by {Model.UploadedByUserId}" : "")</dd>
+        </dl>
+
+        <div class="mb-4">
+            <form asp-action="Analyze" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <button type="submit" class="btn btn-primary">Run AI analysis</button>
+            </form>
+            <a asp-action="Download" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Download file</a>
+
+            @if (Model.Status == DocumentStatus.Draft)
+            {
+                <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    <input type="hidden" name="status" value="@((int)DocumentStatus.InReview)" />
+                    <button type="submit" class="btn btn-outline-info">Mark In Review</button>
+                </form>
+                <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    <input type="hidden" name="status" value="@((int)DocumentStatus.Approved)" />
+                    <button type="submit" class="btn btn-success">Approve</button>
+                </form>
+                <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    <input type="hidden" name="status" value="@((int)DocumentStatus.Rejected)" />
+                    <button type="submit" class="btn btn-danger">Reject</button>
+                </form>
+            }
+            @if (Model.Status == DocumentStatus.InReview)
+            {
+                <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    <input type="hidden" name="status" value="@((int)DocumentStatus.Approved)" />
+                    <button type="submit" class="btn btn-success">Approve</button>
+                </form>
+                <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    <input type="hidden" name="status" value="@((int)DocumentStatus.Rejected)" />
+                    <button type="submit" class="btn btn-danger">Reject</button>
+                </form>
+            }
+        </div>
+    </div>
+    <div class="col-md-4">
+        <h5>Audit log</h5>
+        <ul class="list-unstyled small">
+            @foreach (var e in logs)
+            {
+                <li class="border-bottom py-1">@e.OccurredAt.ToLocalTime().ToString("g") — @e.Action @(e.Details != null ? ": " + e.Details : "")</li>
+            }
+        </ul>
+    </div>
+</div>
+
+<p><a asp-action="Index">← Back to list</a></p>

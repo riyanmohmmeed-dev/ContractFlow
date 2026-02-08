@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/ContractFlow.Core/ContractFlow.Core.csproj" />
+  <Project Path="src/ContractFlow.Infrastructure/ContractFlow.Infrastructure.csproj" />
+  <Project Path="src/ContractFlow.Web/ContractFlow.Web.csproj" />
+</Solution>

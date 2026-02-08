@@ -1,0 +1,78 @@
+@model IList<ContractFlow.Core.DTOs.DocumentViewModel>
+@{
+    ViewData["Title"] = "Documents";
+    var totalPages = (int)ViewBag.TotalPages;
+    var page = (int)ViewBag.Page;
+    var totalCount = (int)ViewBag.TotalCount;
+}
+
+<h1 class="mb-4">Documents</h1>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<p class="text-muted">Total: @totalCount document(s)</p>
+
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>File</th>
+                <th>Status</th>
+                <th>Risk</th>
+                <th>Uploaded</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Model)
+            {
+                <tr>
+                    <td>@d.Title</td>
+                    <td>@d.FileName</td>
+                    <td><span class="badge bg-secondary">@d.Status</span></td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(d.RiskLevel))
+                        {
+                            var riskClass = d.RiskLevel == "High" ? "danger" : d.RiskLevel == "Medium" ? "warning" : "success";
+                            <span class="badge bg-@riskClass">@d.RiskLevel</span>
+                        }
+                        else
+                        { <span class="text-muted">—</span> }
+                    </td>
+                    <td>@d.UploadedAt.ToLocalTime().ToString("g")</td>
+                    <td>
+                        <a asp-action="Detail" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary">View</a>
+                        <a asp-action="Download" asp-route-id="@d.Id" class="btn btn-sm btn-outline-secondary">Download</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (totalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @if (page > 1)
+            {
+                <li class="page-item"><a class="page-link" asp-action="Index" asp-route-page="@(page - 1)" asp-route-pageSize="@ViewBag.PageSize">Previous</a></li>
+            }
+            @for (var i = Math.Max(1, page - 2); i <= Math.Min(totalPages, page + 2); i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")"><a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@ViewBag.PageSize">@i</a></li>
+            }
+            @if (page < totalPages)
+            {
+                <li class="page-item"><a class="page-link" asp-action="Index" asp-route-page="@(page + 1)" asp-route-pageSize="@ViewBag.PageSize">Next</a></li>
+            }
+        </ul>
+    </nav>
+}
