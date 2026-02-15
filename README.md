@@ -109,7 +109,8 @@ High-level flow: **User (browser)** → **MVC (Controllers/Views)** → **Servic
 │  ┌─────────────┐    ┌──────────────────────┐    ┌─────────────────────┐   │
 │  │   Browser   │───▶│  DocumentsController  │───▶│  HomeController     │   │
 │  │   (Razor)   │    │  (Upload, List,       │    │  (Index, Privacy)   │   │
-│  └─────────────┘    │   Detail, Analyze)   │    └─────────────────────┘   │
+│  └─────────────┘    │   Detail, Analyze,   │    └─────────────────────┘   │
+│                     │   AskQuestion)       │                                │
 │                     └───────────┬──────────┘                                │
 └─────────────────────────────────┼─────────────────────────────────────────┘
                                   │
@@ -147,7 +148,8 @@ High-level flow: **User (browser)** → **MVC (Controllers/Views)** → **Servic
 3. `IBlobStorageService` stores the file (Azure Blob or local `uploads/`).
 4. `IDocumentRepository` saves document metadata (EF Core → SQLite/SQL Server).
 5. `IAuditLogRepository` records "Uploaded" in the audit log.
-6. On "Run AI analysis": controller gets text from blob + extraction → `IContractAnalysisService.AnalyzeAsync` (OpenAI) → result saved back via `IDocumentRepository` and audit log updated.
+6. On **Run AI analysis:** controller gets text from blob + extraction → `IContractAnalysisService.AnalyzeAsync` (OpenAI) → result saved back via `IDocumentRepository` and audit log updated.
+7. On **Ask about this document:** user submits a question on the Detail page → `DocumentsController.AskQuestion` → `IContractAnalysisService.AnswerQuestionAsync` (OpenAI, document text as context) → answer shown on the same page; no persistence of Q&A (stateless).
 
 ---
 
@@ -190,7 +192,7 @@ High-level flow: **User (browser)** → **MVC (Controllers/Views)** → **Servic
 ### 1. Clone and restore
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/ContractFlow.git
+git clone https://github.com/riyanmohmmeed-dev/ContractFlow.git
 cd ContractFlow
 dotnet restore
 ```
@@ -211,6 +213,7 @@ The app creates the SQLite database and applies migrations on first run. Files a
 1. Open **Upload Document** → choose a PDF or `.txt` file → Upload.
 2. Open the document → click **Run AI analysis** (placeholder if no API key; real analysis with key).
 3. Use **Documents** to list, download, or change status (Draft → In Review → Approve/Reject).
+4. **Ask about this document:** On a document’s Detail page, type a question in “Ask about this document” (e.g. “What is the termination clause?”), click **Ask** — the page shows the question and answer below. Uses the same OpenAI config as contract analysis; if `OpenAI:ApiKey` is not set, you’ll see the “Configure OpenAI:ApiKey…” message.
 
 For a step-by-step run guide, see [HOW-TO-RUN.md](HOW-TO-RUN.md).
 
@@ -232,7 +235,7 @@ In `src/ContractFlow.Web/appsettings.Development.json` or User Secrets:
 }
 ```
 
-Without `ApiKey`, "Run AI analysis" returns a short placeholder message.
+Without `ApiKey`, "Run AI analysis" and "Ask about this document" return a short placeholder message asking you to set `OpenAI:ApiKey`.
 
 ### Azure Blob Storage (optional)
 
@@ -281,7 +284,7 @@ Omit `ConnectionString` to use `LocalFolder` (local file storage).
 
 - **Authentication:** ASP.NET Core Identity or Azure AD B2C for user and role-based approval.
 - **Document versioning UI:** New version = new row with `ParentDocumentId`; add a diff view between versions.
-- **RAG Q&A:** Embed document chunks and add “Ask a question about this document” with a .NET RAG stack.
+- **RAG Q&A:** ✅ Implemented — "Ask about this document" on the Detail page (uses existing OpenAI; no embeddings). Possible next step: add embeddings + vector store for larger docs.
 - **MCP server:** Expose document metadata or summaries via Model Context Protocol for Copilot/Cursor.
 
 ---
