@@ -49,6 +49,26 @@
             <dd class="col-sm-9">@Model.UploadedAt.ToLocalTime().ToString("g") @(Model.UploadedByUserId != null ? $"by {Model.UploadedByUserId}" : "")</dd>
         </dl>
 
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Ask about this document</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">Ask a question and get an answer based only on this document’s text. Uses the same AI as contract analysis.</p>
+                <form asp-action="AskQuestion" asp-route-id="@Model.Id" method="post" class="d-flex gap-2 mb-3">
+                    <input type="text" name="question" class="form-control" placeholder="e.g. What is the termination clause?" value="@TempData["AskedQuestion"]" />
+                    <button type="submit" class="btn btn-primary">Ask</button>
+                </form>
+                @if (TempData["Answer"] != null)
+                {
+                    <div class="alert alert-light border">
+                        <strong>Answer:</strong><br />
+                        @Html.Raw(((string)TempData["Answer"]!).Replace("\n", "<br />"))
+                    </div>
+                }
+            </div>
+        </div>
+
         <div class="mb-4">
             <form asp-action="Analyze" asp-route-id="@Model.Id" method="post" class="d-inline">
                 <button type="submit" class="btn btn-primary">Run AI analysis</button>
