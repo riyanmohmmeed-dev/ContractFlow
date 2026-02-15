@@ -30,6 +30,7 @@ A portfolio project demonstrating enterprise .NET, clean architecture, AI integr
 | **Document upload** | Upload PDF or text (`.txt`, `.md`). Files stored in Azure Blob Storage or a local folder. |
 | **Text extraction** | PDF text extraction via PdfPig; plain-text support for `.txt` and `.md`. |
 | **AI contract analysis** | Optional OpenAI integration: summary, risk level (Low/Medium/High), parties, key dates, key clauses, red flags. |
+| **Ask about this document** | RAG-style Q&A: on the document detail page, ask a question and get an answer based only on that document’s text (same OpenAI integration). |
 | **Approval workflow** | Document lifecycle: **Draft** → **In Review** → **Approved** / **Rejected**. |
 | **Audit log** | Immutable history: who uploaded, who approved, status changes — for compliance. |
 | **Download** | Download the original file from blob storage. |
