@@ -174,6 +174,33 @@ public class DocumentsController : Controller
         return File(stream, doc.ContentType, doc.FileName);
     }
 
+    /// <summary>
+    /// RAG-style Q&A: ask a question about this document; answer is generated from document text via OpenAI.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> AskQuestion(Guid id, string question, CancellationToken ct = default)
+    {
+        var doc = await _documents.GetByIdAsync(id, ct);
+        if (doc == null) return NotFound();
+        if (string.IsNullOrWhiteSpace(question))
+        {
+            TempData["Error"] = "Please enter a question.";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+        string text;
+        await using (var stream = await _blob.DownloadAsync(doc.BlobPath, ct))
+            text = await _textExtraction.ExtractTextAsync(stream, doc.ContentType, doc.FileName, ct);
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            TempData["Error"] = "Could not extract text from this file.";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+        var answer = await _analysis.AnswerQuestionAsync(text, question.Trim(), ct);
+        TempData["AskedQuestion"] = question.Trim();
+        TempData["Answer"] = answer;
+        return RedirectToAction(nameof(Detail), new { id });
+    }
+
     private static DocumentViewModel MapToViewModel(Document d) => new()
     {
         Id = d.Id,
